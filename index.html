@@ -9,8 +9,8 @@
 <link rel="icon" href="./note.ico">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#fff4c3">
-<link rel="stylesheet" href="./styles.css?v=ef1683071c5079d8">
-<script defer src="./app.js?v=e7e9528a7a3ef72c"></script>
+<link rel="stylesheet" href="./styles.css?v=7c57d0c86175feac">
+<script defer src="./app.js?v=50bc4e4c60521e8d"></script>
 </head>
 <body>
 <section id="auth-gate" class="auth-gate">
@@ -70,12 +70,12 @@
         <button data-cmd="carry" title="將目前未完成待辦接到這張便條的隔天">接到隔天 ↗</button>
       </div>
       <div class="writing" id="writing"><div class="editor" id="editor"></div></div>
-      <p id="expired" hidden>這一天已超過 60 天保存期限。</p>
+      <p id="expired" hidden>這一天已超過四週保存期限。</p>
     </section>
   </div>
   <footer>
     <span class="swipe-hint">左右滑動翻日</span>
-    <div class="save-state"><span id="status" class="save-indicator" role="status">開啟中…</span><button id="retry" hidden>重試儲存</button></div>
+    <div class="save-state"><span id="status" class="save-indicator" role="status">開啟中…</span><button id="retry" hidden>重試儲存</button><span id="cloud-status" hidden role="status"></span><button id="cloud-retry" hidden>重新同步</button></div>
   </footer>
   </div>
   <svg id="fold-art" class="fold-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden>
@@ -102,7 +102,7 @@
 </dialog>
 <dialog id="backup-dialog" aria-labelledby="backup-title">
   <div class="dialog-head"><h2 id="backup-title">便條備份</h2><form method="dialog"><button aria-label="關閉備份">×</button></form></div>
-  <p>備份包含便條和圖片。匯入會補上這台裝置缺少的便條，保留現有內容。超過 60 天的便條會略過。</p>
+  <p>備份包含便條和圖片。匯入會補上這台裝置缺少的便條，保留現有內容。只匯入最近四週及未來日期的便條。</p>
   <p id="backup-status" role="status"></p>
   <div class="dialog-actions"><button id="import-notes">匯入備份</button><button id="export-notes" class="primary">匯出備份</button></div>
 </dialog>
