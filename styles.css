@@ -1,0 +1,198 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: light;
+  --ink: #393522;
+  --muted: #6d6441;
+  --accent: #89472f;
+  --rule: #9b895247;
+  --sheet: #fff4c3;
+  --gutter: clamp(19px, 5vw, 52px);
+  font-family: "Source Sans 3", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif;
+  color: var(--ink);
+  background: var(--sheet);
+}
+body { margin: 0 }
+button, input { font: inherit; color: inherit }
+button { border: 0; cursor: pointer; background: transparent; padding: .38rem .62rem; border-radius: 3px }
+button:hover { background-color: #7966381a }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+button:disabled { opacity: .45; cursor: default }
+[hidden] { display: none !important }
+.pad {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(110deg, #fff8d3, #fff0b1);
+}
+.binding {
+  display: flex; flex-shrink: 0; align-items: center; padding: 3px 9px 2px;
+  background: linear-gradient(#efd98e, #f6e5a4);
+  border-bottom: 1px solid #b99d573d;
+  --wails-draggable: drag;
+}
+.grip { flex: 1; align-self: stretch; cursor: grab }
+.grip:active { cursor: grabbing }
+.window-action { --wails-draggable: no-drag; width: 32px; height: 24px; padding: 0; color: #645832; font: 18px/1 sans-serif }
+#close:hover { background: #a04d35; color: #fff }
+.calendar-stack {
+  flex: 1; min-height: 0; position: relative; isolation: isolate; overflow: hidden;
+  background: repeating-linear-gradient(0deg, transparent 0 29px, #a78d4924 29px 30px), #f2e2aa;
+}
+.page-face { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; background: var(--sheet) }
+.page-copy { z-index: 0; pointer-events: none; user-select: none }
+.page-face.peeling { z-index: 2 }
+.fold-art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3 }
+#fold-back { filter: drop-shadow(0 .85px .9px #75552470) }
+.sheet {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at 8% 15%, #fff9d9 0%, transparent 75%), linear-gradient(105deg, #fff5c8, #fff1b8);
+}
+.mast, .datebar, .index-row, .paper { padding-inline: var(--gutter) }
+.mast { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-top: clamp(10px, 3vh, 26px); padding-bottom: 9px; --wails-draggable: drag }
+.date-anchor { position: relative; --wails-draggable: no-drag }
+.calendar-trigger { display: block; padding: 0 5px 0 0; text-align: left }
+.calendar-trigger:hover { background-color: #ba8b4120 }
+.stamp { display: inline-flex; align-items: center; gap: 14px; user-select: none; color: var(--accent) }
+.day-number { font: 500 clamp(46px, 8.7vh, 74px)/.98 "Baskervville", Georgia, serif; letter-spacing: -.06em; font-variant-numeric: lining-nums tabular-nums }
+.stamp > span { display: grid; gap: 1px; padding-left: 13px; border-left: 1px solid #ad795560 }
+.month-year { font: 600 12px/1.5 "Courier Prime", Consolas, monospace; letter-spacing: .09em }
+.weekday { color: var(--ink); font-size: 15px; font-weight: 600 }
+.primary { --wails-draggable: no-drag; background: #414731; color: #fffbea; font-weight: 650; padding: 8px 13px; box-shadow: 0 2px 0 #282f1e }
+.primary:hover { background: #515a3b }
+.primary:active { transform: translateY(1px); box-shadow: none }
+.datebar { display: grid; justify-items: center; border-bottom: 1px solid var(--rule); padding-block: 4px 10px }
+.dates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 23rem); gap: 4px }
+.date-tab { display: inline-flex; justify-content: center; align-items: baseline; gap: 5px; padding: 5px 7px; color: var(--muted); font-size: 13px; white-space: nowrap }
+.date-tab[aria-pressed="true"] { color: var(--accent); background: #c18b4a21; box-shadow: inset 0 -2px var(--accent); font-weight: bold }
+.date-tab small, .date-tab b { font: 11px/1.4 Consolas, monospace }
+.date-tab b { color: var(--accent); padding-inline: 3px; border: 1px solid #a17d4659; border-radius: 3px }
+.month-picker {
+  position: absolute; z-index: 5; top: calc(100% + 5px); left: 0; width: min(17.5rem, 85vw);
+  max-height: calc(100dvh - 130px); overflow-y: auto; padding: 12px 15px 9px;
+  border: 1px solid #b69b62; border-top: 3px solid #d6b66d; border-radius: 3px;
+  background: #fff7d4; color: var(--ink); box-shadow: 1px 5px 14px #6753243d;
+}
+.month-heading, .month-caption { display: flex; align-items: center }
+.month-heading { justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--rule) }
+.month-heading > button { width: 32px; padding: 1px; color: var(--accent); font: 22px/1.2 Georgia, serif }
+.month-caption { gap: 7px; font-variant-numeric: tabular-nums }
+.month-caption label { color: var(--muted); font-size: 13px }
+.month-caption input { width: 4.6ch; padding: 2px 0; border: none; background: transparent; text-align: center; font: 14px Consolas, monospace; color: var(--ink) }
+.month-caption input:hover { background: #ead59855 }
+.week-head, .month-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center }
+.week-head { padding-block: 8px 3px; color: var(--muted); font-size: 12px }
+.month-days button { position: relative; height: 29px; padding: 0; font: 15px/1 Consolas, monospace }
+.month-days button[aria-pressed="true"] { background: #ead598; box-shadow: inset 0 0 0 1px #ae945e; font-weight: bold }
+.month-days button[aria-current="date"]::after { content: ""; position: absolute; bottom: 3px; left: calc(50% - 2px); width: 4px; height: 3px; background: currentColor; border-radius: 50% }
+.picker-today { display: block; margin: 6px auto 0; padding: 4px 9px; color: var(--accent); font-size: 12px }
+.date-tab.weekend, .date-tab.weekend b, .stamp.weekend, .stamp.weekend .weekday,
+.month-picker .weekend, #capture-day.weekend { color: #d80000 }
+.index-row { display: flex; align-items: center; gap: 5px; padding-block: 9px 2px }
+.notes { display: flex; gap: 5px; min-width: 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #beae76 transparent }
+.notes button { flex: 0 0 auto; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px }
+.notes button[aria-current="true"] { color: #493d24; background: #ead598; font-weight: bold }
+.add { flex: none; font-size: 18px; padding: 1px 7px; color: var(--accent) }
+.paper { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.title-row, .dialog-head, .dialog-actions { display: flex; align-items: center; gap: 12px }
+.note-title { flex: 1; min-width: 0; border: 0; background: transparent; padding: 5px 1px; font-size: clamp(23px, 4.8vh, 34px); font-weight: 700; letter-spacing: .035em }
+.note-title::placeholder { color: #524931; opacity: 1 }
+.delete-link { flex: none; color: #8b4435; font-size: 12px }
+.tools { display: flex; gap: 2px; flex-wrap: wrap; padding: 4px 0; border-block: 1px solid var(--rule) }
+.tools button { padding: 4px 6px; color: #5d5436; font-size: 12px }
+.writing {
+  overflow: auto; flex: 1; min-height: 0; margin-top: 8px; display: flex; flex-direction: column;
+  background: repeating-linear-gradient(transparent 0 29px, #a78d492d 29px 30px) local;
+  scrollbar-width: thin; scrollbar-color: #beae76 transparent;
+}
+.editor { display: flex; flex: 1 0 auto }
+.tiptap { flex: 1; min-width: 0; outline: none; line-height: 30px; overflow-wrap: anywhere; caret-color: var(--accent); padding: 0 3px 14px }
+.tiptap p { margin: 0 }
+.tiptap h1, .tiptap h2, .tiptap h3 { margin: .5em 0 .2em; line-height: 1.35 }
+.tiptap ul, .tiptap ol { padding-left: 1.6em; margin-block: 0 }
+.tiptap ul[data-type="taskList"] { list-style: none; padding-left: 0 }
+.tiptap ul[data-type="taskList"] > li { display: flex; align-items: flex-start; gap: .6em; flex-wrap: wrap }
+.tiptap li > label { display: flex; align-items: center; height: 30px; user-select: none }
+.tiptap li > div { flex: 1; min-width: 0 }
+.tiptap input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: #585e3c; cursor: pointer }
+li[data-checked=true] > div > p:first-child { text-decoration: line-through; color: var(--muted) }
+li[data-carried]::after { content: "已接到 " attr(data-carried); font-size: 11px; color: var(--accent); align-self: center }
+.tiptap table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: .65em 0 }
+.tiptap td, .tiptap th { border: 1px solid #b7a569; padding: 4px 8px; vertical-align: top }
+.tiptap th, .tiptap .selectedCell { background: #ebdca2; text-align: left }
+.tiptap pre, .tiptap code { background: #eee3b1; white-space: pre-wrap }
+.tiptap blockquote { margin-left: .2em; border-left: 3px solid #aa9150; padding-left: 1em }
+.note-ref { padding: 0 4px; color: var(--accent); text-decoration: underline; text-underline-offset: 2px }
+.missing-ref { color: var(--muted) }
+footer { flex: none; position: relative; display: grid; place-items: center; height: 44px }
+.save-state { font-size: 11px; color: var(--muted) }
+.save-indicator::before { content: ""; display: inline-block; width: 5px; height: 5px; background: currentColor; border-radius: 50%; vertical-align: middle; margin-right: 6px }
+.save-indicator.error, #retry, #delete-error { color: #952f1f }
+.corner { position: absolute; z-index: 4; bottom: 0; width: 110px; height: 52px; border-radius: 0; padding: 0; color: var(--muted) }
+.corner:is(:hover,:focus-visible) { background: transparent; color: var(--accent) }
+.previous { left: 0; text-align: right }
+.next { right: 0; text-align: left }
+.corner::before {
+  content: ""; position: absolute; bottom: 0; width: 15px; height: 15px;
+  border-bottom: 1px solid #b69b61; background: linear-gradient(var(--angle), #d5bd7a 45%, #a78e58 49%, transparent 53%);
+}
+.previous::before { left: 0; --angle: 45deg }
+.next::before { right: 0; --angle: -45deg }
+.calendar-stack:has(.fold-art:not([hidden])) .corner::before { opacity: 0 }
+.corner span {
+  display: inline-block; margin-inline: 8px; padding: 2px 4px; font-size: 12px; opacity: 0;
+  background: #fff4c3; border-radius: 2px; transition: opacity 130ms;
+}
+.corner:is(:hover,:focus-visible):enabled span { opacity: 1 }
+dialog { width: min(380px, 88vw); border: 1px solid #c5ae6e; padding: 22px; color: var(--ink); background: #fff8d9; border-radius: 4px; box-shadow: 0 14px 40px #6650223d }
+dialog::backdrop { background: #4c402954 }
+dialog h2 { margin: 0; font-size: 21px }
+.dialog-head { justify-content: space-between }
+.dialog-actions { justify-content: flex-end; margin-top: 14px }
+.danger { background: #934735; color: #fff }
+.danger:hover { background: #793929 }
+#capture-day { display: block; margin: 10px 0; color: var(--muted) }
+#capture-text { display: block; width: 100%; padding: 9px 10px; border: 1px solid #bca771; background: #fffdf1 }
+#delete-description { overflow-wrap: anywhere }
+#message { position: fixed; bottom: 45px; left: 50%; transform: translateX(-50%); background: #494730; color: white; border-radius: 4px; padding: 8px 14px; max-width: 85vw; z-index: 3; pointer-events: none }
+@media (max-width: 545px) { .date-tab { padding-inline: 5px } }
+@media (max-height: 500px) { .mast { padding-block: 4px } .index-row { padding-top: 4px } footer { height: 38px } }
+
+.backup-link { margin-inline-start: auto; flex: none; color: var(--muted); font-size: 13px }
+.note-photo { display: inline-block; width: min(320px, 100%); height: auto; max-height: 240px; object-fit: contain; object-position: left center; vertical-align: middle; cursor: zoom-in; margin-block: 6px }
+.note-photo:focus-visible { outline: 2px solid var(--accent) }
+#photo-dialog { width: fit-content; max-width: 96vw; max-height: 96dvh; padding: 8px; overflow: auto }
+#photo-dialog form { display: flex; justify-content: flex-end }
+#full-photo { display: block; width: 90vw; height: calc(92dvh - 48px); object-fit: contain; margin: auto }
+#backup-status:empty { display: none }
+#backup-dialog p, #expired { color: var(--muted); line-height: 1.5 }
+.swipe-hint { display: none }
+.page-face footer, .mast, .datebar { touch-action: pan-y pinch-zoom }
+@media (pointer: coarse) {
+  .corner { width: 24%; height: 48px }
+  .corner span { opacity: 1 }
+  footer { height: 54px; align-content: center; gap: 4px }
+  .swipe-hint { display: block; font-size: 12px; color: var(--muted) }
+  .date-tab, .notes button, .backup-link, .add, .tools button, .month-days button, .month-heading button { min-height: 42px }
+  .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin }
+  .tools button { flex: none; font-size: 14px; padding-inline: 10px }
+}
+@media (max-width: 600px) {
+  :root { --gutter: clamp(10px, 4vw, 22px) }
+  .pad { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
+  .mast { padding-top: 10px; gap: 8px }
+  .month-picker { max-height: calc(100dvh - 95px) }
+  .date-tab { gap: 3px; padding-inline: 2px }
+  .writing { font-size: 16px }
+  .tableWrapper { overflow-x: auto }
+  .tiptap table { width: max-content; min-width: 100% }
+  .tiptap :is(th,td) { min-width: 5em; max-width: 65vw }
+}
+@media (max-height: 450px) and (pointer: coarse) {
+  .mast { padding-block: 2px }
+  .day-number { font-size: 34px }
+  .datebar, .index-row, .tools { padding-block: 0 }
+  .note-title { padding: 1px; font-size: 20px }
+  footer { height: 36px }
+  .swipe-hint { display: none }
+}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>GoStickyNotes</title>
+<link rel="icon" href="./note.ico">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#fff4c3">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<main class="pad" aria-label="交接便條">
+  <header id="binding" class="binding" hidden>
+    <div class="grip" title="拖曳移動便條紙" aria-hidden="true"></div>
+    <button id="minimise" class="window-action" title="最小化" aria-label="最小化">−</button>
+    <button id="close" class="window-action" title="關閉便條紙" aria-label="關閉便條紙">×</button>
+  </header>
+  <div class="calendar-stack" id="stack">
+  <div class="page-face" id="page-face">
+  <div class="sheet" id="sheet">
+    <div class="mast">
+      <div class="date-anchor">
+        <button id="calendar-trigger" class="calendar-trigger" aria-label="開啟月曆" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendar" title="開啟月曆" disabled>
+          <time id="stamp" class="stamp"><strong id="day-number" class="day-number"></strong><span><span id="month-year" class="month-year"></span><span id="weekday" class="weekday"></span></span></time>
+        </button>
+        <section id="calendar" class="month-picker" role="dialog" aria-label="選擇便條日期" hidden>
+          <div class="month-heading">
+            <button id="month-before" aria-label="上個月">‹</button>
+            <div class="month-caption"><label><input id="picker-year" inputmode="numeric" maxlength="4" aria-label="年份" autocomplete="off"> 年</label><strong id="picker-month"></strong></div>
+            <button id="month-after" aria-label="下個月">›</button>
+          </div>
+          <div class="week-head" aria-hidden="true"><span class="weekend">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="weekend">六</span></div>
+          <div id="month-days" class="month-days" role="group" aria-label="日期"></div>
+          <button id="picker-today" class="picker-today">回到今日</button>
+        </section>
+      </div>
+      <button id="quick" class="primary" title="Ctrl+Shift+K">＋ 記到明天</button>
+    </div>
+    <nav class="datebar" aria-label="切換日期">
+      <div id="dates" class="dates"></div>
+    </nav>
+    <div class="index-row">
+      <nav id="notes" class="notes" aria-label="當日便條"></nav>
+      <button id="add-note" class="add" title="新增副便條" aria-label="新增副便條">＋</button>
+      <button id="backup" class="backup-link" aria-haspopup="dialog">備份</button>
+    </div>
+    <section class="paper" aria-label="編輯便條">
+      <div class="title-row">
+        <input id="title" class="note-title" type="text" aria-label="便條標題" placeholder="交接事項" autocomplete="off" disabled>
+        <button id="delete-note" class="delete-link" hidden>刪除副便條</button>
+      </div>
+      <div class="tools" id="toolbar" role="toolbar" aria-label="編輯工具">
+        <button data-cmd="heading" title="副標題 · Ctrl+Alt+2">副標題</button>
+        <button data-cmd="task" title="待辦 · Ctrl+Shift+9">☑ 待辦</button>
+        <button data-cmd="list" title="清單 · Ctrl+Shift+8">• 清單</button>
+        <button data-cmd="table" title="表格 · Ctrl+Alt+T">▦ 表格</button>
+        <button id="add-photo" title="從裝置選取圖片">＋ 圖片</button>
+        <button data-cmd="row" hidden>＋ 列</button><button data-cmd="column" hidden>＋ 欄</button>
+        <button data-cmd="split" title="將選取文字轉成同日副便條">拆為副便條</button>
+        <button data-cmd="carry" title="將目前未完成待辦接到這張便條的隔天">接到隔天 ↗</button>
+      </div>
+      <div class="writing" id="writing"><div class="editor" id="editor"></div></div>
+      <p id="expired" hidden>這一天已超過 60 天保存期限。</p>
+    </section>
+  </div>
+  <footer>
+    <span class="swipe-hint">左右滑動翻日</span>
+    <div class="save-state"><span id="status" class="save-indicator" role="status">開啟中…</span><button id="retry" hidden>重試儲存</button></div>
+  </footer>
+  </div>
+  <svg id="fold-art" class="fold-art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden>
+    <defs>
+      <clipPath id="fold-cut" clipPathUnits="objectBoundingBox"><path id="fold-front" transform="scale(.01)"/></clipPath>
+      <linearGradient id="fold-light" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#d0ad67"/><stop offset=".22" stop-color="#f7dfa1"/>
+        <stop offset=".64" stop-color="#fff8d9"/><stop offset=".91" stop-color="#f2dc9f"/>
+        <stop offset="1" stop-color="#c4a260"/>
+      </linearGradient>
+    </defs>
+    <path id="fold-back" fill="url(#fold-light)" stroke="#b79a5f" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+    <path id="fold-crease" fill="none" stroke="#a68c59" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <button id="previous" class="corner previous" aria-label="翻到前一日" disabled><span>前一日</span></button>
+  <button id="next" class="corner next" aria-label="翻到後一日" disabled><span>後一日</span></button>
+  </div>
+</main>
+<input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<input type="file" id="backup-file" accept=".json,application/json" hidden>
+<dialog id="photo-dialog" aria-label="放大圖片">
+  <form method="dialog"><button aria-label="關閉放大圖片" autofocus>關閉 ×</button></form>
+  <img id="full-photo" alt="">
+</dialog>
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+  <div class="dialog-head"><h2 id="backup-title">便條備份</h2><form method="dialog"><button aria-label="關閉備份">×</button></form></div>
+  <p>備份包含便條和圖片。匯入會補上這台裝置缺少的便條，保留現有內容。超過 60 天的便條會略過。</p>
+  <p id="backup-status" role="status"></p>
+  <div class="dialog-actions"><button id="import-notes">匯入備份</button><button id="export-notes" class="primary">匯出備份</button></div>
+</dialog>
+<div id="message" role="status" hidden></div>
+<dialog id="capture" aria-labelledby="capture-title"><form id="capture-form">
+  <div class="dialog-head"><h2 id="capture-title">記到明天</h2><button type="button" id="cancel" aria-label="取消">×</button></div>
+  <label for="capture-text" id="capture-day"></label>
+  <input id="capture-text" required autocomplete="off" placeholder="明天要追哪件事？">
+  <div class="dialog-actions"><button id="submit-quick" class="primary">加入待辦 ↵</button></div>
+</form></dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+  <h2 id="delete-title">刪除副便條？</h2>
+  <p id="delete-description"></p>
+  <p id="delete-error" role="alert" hidden></p>
+  <div class="dialog-actions"><button id="keep-note" autofocus>保留便條</button><button id="confirm-delete" class="danger">刪除</button></div>
+</dialog>
+</body>
+</html>
