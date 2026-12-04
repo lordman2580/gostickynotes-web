@@ -2,8 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://gostickynotes-auth.gostickynotes.workers.dev; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>GoStickyNotes</title>
 <link rel="icon" href="./note.ico">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -12,7 +13,10 @@
 <script defer src="./app.js"></script>
 </head>
 <body>
-<main class="pad" aria-label="交接便條">
+<section id="auth-gate" class="auth-gate">
+  <div><h1>交接便條</h1><p id="auth-status" role="status">請使用獲准且已啟用雙因素驗證的 GitHub 帳號登入。</p><button id="github-login" class="primary">使用 GitHub 登入</button></div>
+</section>
+<main id="notebook" class="pad" aria-label="交接便條" hidden>
   <header id="binding" class="binding" hidden>
     <div class="grip" title="拖曳移動便條紙" aria-hidden="true"></div>
     <button id="minimise" class="window-action" title="最小化" aria-label="最小化">−</button>
@@ -46,6 +50,7 @@
       <nav id="notes" class="notes" aria-label="當日便條"></nav>
       <button id="add-note" class="add" title="新增副便條" aria-label="新增副便條">＋</button>
       <button id="backup" class="backup-link" aria-haspopup="dialog">備份</button>
+      <button id="sign-out" class="sign-out" title="登出 GitHub 帳號" hidden>登出</button>
     </div>
     <section class="paper" aria-label="編輯便條">
       <div class="title-row">
