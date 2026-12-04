@@ -163,8 +163,6 @@ dialog h2 { margin: 0; font-size: 21px }
 .auth-gate > div { max-width: 25rem; border-top: 2px solid var(--accent); padding: 1rem 0 2rem }
 .auth-gate h1 { color: var(--accent); margin: 0; font-size: 2.2rem }
 .auth-gate p { line-height: 1.65 }
-.remember-device { display: flex; align-items: center; gap: .4rem; margin-block: 0 1rem; cursor: pointer }
-.remember-device input { accent-color: var(--accent) }
 .sign-out { flex: none; font-size: 13px; color: var(--muted) }
 .note-photo { display: inline-block; width: min(320px, 100%); height: auto; max-height: 240px; object-fit: contain; object-position: left center; vertical-align: middle; cursor: zoom-in; margin-block: 6px }
 .note-photo:focus-visible { outline: 2px solid var(--accent) }
