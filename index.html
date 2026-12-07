@@ -9,8 +9,8 @@
 <link rel="icon" href="./note.ico">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#fff4c3">
-<link rel="stylesheet" href="./styles.css?v=0cd63922a8972080">
-<script defer src="./app.js?v=4a05841267638b73"></script>
+<link rel="stylesheet" href="./styles.css?v=8a67af3eee1a61ed">
+<script defer src="./app.js?v=40562495c9a39bdd"></script>
 </head>
 <body>
 <section id="auth-gate" class="auth-gate">
@@ -97,7 +97,10 @@
 <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
 <input type="file" id="backup-file" accept=".json,application/json" hidden>
 <dialog id="photo-dialog" aria-label="放大圖片">
-  <form method="dialog"><button aria-label="關閉放大圖片" autofocus>關閉 ×</button></form>
+  <form method="dialog">
+    <button type="button" id="delete-photo" class="danger" hidden>刪除這張圖片</button>
+    <button aria-label="關閉放大圖片" autofocus>關閉 ×</button>
+  </form>
   <img id="full-photo" alt="">
 </dialog>
 <dialog id="backup-dialog" aria-labelledby="backup-title">
