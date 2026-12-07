@@ -121,11 +121,10 @@ button:disabled { opacity: .45; cursor: default }
 #message button { pointer-events:auto; color:inherit }
 #carry-selected { position:sticky; bottom:0; margin-top:.75rem }
 @media (min-width:900px) {
-  .sheet { --gutter:max(2rem,calc((100% - 46rem)/2)) }
+  .sheet { --gutter:clamp(3rem,calc(15vw - 5.5rem),28rem) }
   .day-number { font-size:clamp(40px,6vh,54px) }
   .tools button, .notes button { font-size:14px }
-  .writing:has(.tableWrapper) { margin-inline-end:calc(-1 * var(--gutter) + 1rem) }
-  .tiptap > :not(.tableWrapper) { max-width:40em }
+  .tiptap > p { max-width:75em }
   .tiptap .tableWrapper { max-width:100%; overflow-x:auto }
 }
 .writing {
