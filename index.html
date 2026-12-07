@@ -9,8 +9,8 @@
 <link rel="icon" href="./note.ico">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#fff4c3">
-<link rel="stylesheet" href="./styles.css?v=7a5f687f689d1d1d">
-<script defer src="./app.js?v=f789fc2d54f2e148"></script>
+<link rel="stylesheet" href="./styles.css?v=b6099988c31364d3">
+<script defer src="./app.js?v=b58c4371990cf808"></script>
 </head>
 <body>
 <section id="auth-gate" class="auth-gate">
@@ -51,7 +51,8 @@
     <div class="index-row">
       <nav id="notes" class="notes" aria-label="當日便條"></nav>
       <button id="add-note" class="add" title="新增副便條" aria-label="新增副便條">＋</button>
-      <button id="backup" class="backup-link" aria-haspopup="dialog">備份</button>
+      <button id="find-notes" class="backup-link" aria-haspopup="dialog">搜尋便條</button>
+      <button id="backup" aria-haspopup="dialog">備份</button>
       <button id="sign-out" class="sign-out" title="登出 GitHub 帳號" hidden>登出</button>
     </div>
     <section class="paper" aria-label="編輯便條">
@@ -59,6 +60,10 @@
         <input id="title" class="note-title" type="text" aria-label="便條標題" placeholder="交接事項" autocomplete="off" disabled>
         <button id="delete-note" class="delete-link" hidden>刪除副便條</button>
       </div>
+      <div id="save-problem" role="alert" hidden><strong>草稿尚未儲存</strong><span id="save-reason"></span>
+        <button id="retry-local">重試儲存</button><button id="rescue-draft">另存為副便條</button><button id="download-draft">下載目前草稿（含圖）</button></div>
+      <div id="sync-problem" role="status" hidden><strong>已存本機，尚未同步</strong><span id="sync-reason"></span><button id="retry-sync">重新同步</button></div>
+      <button id="expiry-alert" hidden aria-haspopup="dialog"></button>
       <div id="toolbar" role="toolbar" aria-label="編輯工具">
         <div class="tools">
           <button id="format-toggle" aria-expanded="false" aria-controls="format-tools">文字格式</button>
@@ -71,24 +76,24 @@
           <button data-cmd="split" title="將選取文字轉成同日副便條">拆為副便條</button>
           <button data-cmd="carry" title="將目前未完成待辦接到這張便條的隔天">接到隔天 ↗</button>
         </div>
-        <div class="tools format-tools" id="format-tools" role="group" aria-label="文字格式" hidden>
+        <div id="format-tools" role="group" aria-label="文字格式" hidden><div class="tools format-tools">
           <button data-mark="bold" aria-pressed="false"><strong>粗體</strong></button>
           <button data-mark="italic" aria-pressed="false"><i>斜體</i></button>
           <button data-mark="underline" aria-pressed="false"><u>底線</u></button>
           <button data-mark="strike" aria-pressed="false"><s>刪除線</s></button>
-          <span class="color-tool">
-            <button data-format="color" title="套用目前文字顏色">字色</button>
-            <input id="text-color" type="color" value="#963a2e" aria-label="選擇文字顏色">
-            <button data-format="reset-color" aria-label="恢復預設字色" title="恢復預設字色">×</button>
-          </span>
-          <span class="color-tool">
-            <button data-format="background" title="套用目前文字背景色">底色</button>
-            <input id="text-background" type="color" value="#ffdf75" aria-label="選擇文字背景顏色">
-            <button data-format="reset-background" aria-label="移除文字底色" title="移除文字底色">×</button>
-          </span>
+          <button data-palette="color" aria-controls="palette-color" aria-expanded="false">字色</button>
+          <button data-palette="background" aria-controls="palette-background" aria-expanded="false">底色</button>
           <button data-format="ellipsis" title="插入刪節號">刪節號 …</button>
           <button data-format="clear">清除格式</button>
         </div>
+        <div class="palette" id="palette-color" hidden>
+          <span data-current role="status"></span><label>自訂字色 <input id="text-color" type="color" value="#963a2e" aria-label="選擇文字顏色"></label>
+          <button data-format="color">套用上次字色</button><span data-recent></span><button data-format="reset-color">恢復預設字色</button>
+        </div>
+        <div class="palette" id="palette-background" hidden>
+          <span data-current role="status"></span><label>自訂底色 <input id="text-background" type="color" value="#ffdf75" aria-label="選擇文字背景顏色"></label>
+          <button data-format="background">套用上次底色</button><span data-recent></span><button data-format="reset-background">移除底色</button>
+        </div></div>
       </div>
       <div class="writing" id="writing"><div class="editor" id="editor"></div></div>
       <p id="expired" hidden>這一天已超過四週保存期限。</p>
@@ -129,6 +134,12 @@
   <p>備份包含便條和圖片。匯入會補上這台裝置缺少的便條，保留現有內容。只匯入最近四週及未來日期的便條。</p>
   <p id="backup-status" role="status"></p>
   <div class="dialog-actions"><button id="import-notes">匯入備份</button><button id="export-notes" class="primary">匯出備份</button></div>
+</dialog>
+<dialog id="finder" aria-labelledby="finder-title">
+  <div class="dialog-head"><h2 id="finder-title">搜尋便條</h2><form method="dialog"><button aria-label="關閉搜尋">關閉</button></form></div>
+  <div id="find-options"><input id="find-query" type="search" aria-label="搜尋標題或正文" placeholder="搜尋標題或正文"><label><input id="find-unfinished" type="checkbox"> 只看未完成</label></div>
+  <p id="find-status" role="status"></p><div id="find-results"></div>
+  <button id="carry-selected" class="primary" hidden>勾選項目接到今天</button>
 </dialog>
 <div id="message" role="status" hidden></div>
 <dialog id="capture" aria-labelledby="capture-title"><form id="capture-form">

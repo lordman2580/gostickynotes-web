@@ -103,7 +103,31 @@ button:disabled { opacity: .45; cursor: default }
 .format-tools { border-top: 0; align-items: center }
 .tools button[aria-pressed="true"], #format-toggle[aria-expanded="true"] { background: #ead598; color: var(--ink) }
 .color-tool { display: inline-flex; align-items: center; flex: none; gap: 2px; margin-inline-end: 5px }
-.color-tool input { width: 26px; height: 24px; padding: 1px; border: 1px solid var(--rule); background: transparent; cursor: pointer }
+.palette { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; padding:.4rem; border-bottom:1px solid var(--rule); font-size:14px }
+.palette label, .palette [data-recent] { display:inline-flex; align-items:center; gap:.4em }
+.palette input { width:34px; height:30px }
+.palette [data-swatch] { border:1px solid #796b4a; width:30px; height:30px }
+.month-days .has-notes::before { content:""; position:absolute; right:3px; top:4px; width:5px; height:5px; background:#475239; border-radius:50% }
+#finder { width:min(37rem,94vw); max-height:84dvh; overflow:auto }
+#find-options { display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; margin-block:1rem }
+#find-query { flex:1; min-width:10rem; padding:.5rem }
+#find-results { display:grid; gap:.3rem }
+.find-result { display:flex; gap:.45rem; align-items:center; border-top:1px solid var(--rule) }
+.find-result button { display:grid; min-width:0; text-align:start; overflow-wrap:anywhere; padding:.5rem; flex:1 }
+.find-result small { color:var(--muted) }
+#expiry-alert { align-self:flex-start; color:#76401e; text-decoration:underline }
+#sync-problem, #save-problem { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; border-inline-start:4px solid #9b381c; background:#fff1d3; padding:.35rem .6rem; color:#6f291b }
+#sync-problem button, #save-problem button, #message button { text-decoration:underline }
+#message button { pointer-events:auto; color:inherit }
+#carry-selected { position:sticky; bottom:0; margin-top:.75rem }
+@media (min-width:900px) {
+  .sheet { --gutter:max(2rem,calc((100% - 46rem)/2)) }
+  .day-number { font-size:clamp(40px,6vh,54px) }
+  .tools button, .notes button { font-size:14px }
+  .writing:has(.tableWrapper) { margin-inline-end:calc(-1 * var(--gutter) + 1rem) }
+  .tiptap > :not(.tableWrapper) { max-width:40em }
+  .tiptap .tableWrapper { max-width:100%; overflow-x:auto }
+}
 .writing {
   overflow: auto; flex: 1; min-height: 0; margin-top: 8px; display: flex; flex-direction: column;
   background: repeating-linear-gradient(transparent 0 29px, #a78d492d 29px 30px) local;
@@ -192,7 +216,7 @@ dialog h2 { margin: 0; font-size: 21px }
   .date-tab, .notes button, .backup-link, .add, .tools button, .month-days button, .month-heading button { min-height: 42px }
   .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin }
   .tools button { flex: none; font-size: 14px; padding-inline: 10px }
-  .color-tool input { width: 40px; height: 40px }
+  .palette button, .palette input { min-height:42px; min-width:42px }
 }
 @media (max-width: 600px) {
   :root { --gutter: clamp(10px, 4vw, 22px) }
